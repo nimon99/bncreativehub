@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f6f2">
+  <meta name="description" content="BN Creative Hub owner dashboard">
+  <title>Owner Dashboard — BN Creative Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+  <script src="firebase-config.js"></script>
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <section class="login-screen" id="login-screen">
+    <a class="login-brand" href="index.html"><span class="brand-mark">bn<span>.</span></span><span>CREATIVE HUB<br><small>OWNER SPACE</small></span></a>
+    <div class="login-card">
+      <div class="login-symbol">bn<span>.</span></div>
+      <p class="eyebrow">Good to have you back</p>
+      <h1>Welcome <em>home.</em></h1>
+      <p class="login-copy">Sign in to your private owner dashboard.</p>
+      <form id="login-form" class="form-stack">
+        <label>Email address<input name="email" type="email" autocomplete="username" placeholder="you@example.com" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" placeholder="Your password" required></label>
+        <button class="button button-primary" type="submit">Sign in <span>↗</span></button>
+        <p class="form-message" id="login-message" role="status"></p>
+      </form>
+      <p class="login-help">Owner accounts are created in Firebase Authentication. Public sign-up is disabled.</p>
+      <a class="back-store" href="index.html">← Back to the storefront</a>
+    </div>
+    <span class="login-footer">BN Creative Hub · A little corner for things that feel like you.</span>
+  </section>
+
+  <div class="app-shell hidden" id="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="sidebar-brand" href="index.html"><span class="brand-mark">bn<span>.</span></span><span>creative hub<small>OWNER SPACE</small></span></a>
+      <div class="sidebar-caption">YOUR WORKSPACE</div>
+      <nav class="side-nav" aria-label="Dashboard navigation">
+        <button class="nav-link active" type="button" data-view="overview"><span>◫</span>Overview</button>
+        <button class="nav-link" type="button" data-view="products"><span>▧</span>Products</button>
+        <button class="nav-link" type="button" data-view="categories"><span>▦</span>Categories</button>
+        <button class="nav-link" type="button" data-view="orders"><span>▤</span>Orders</button>
+        <button class="nav-link" type="button" data-view="customers"><span>♙</span>Customers</button>
+        <div class="sidebar-caption settings-caption">YOUR STORE</div>
+        <button class="nav-link" type="button" data-view="settings"><span>✳</span>Website & settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <a href="index.html" target="_blank" rel="noopener noreferrer" class="store-preview">↗ <span>Preview storefront</span></a>
+        <div class="signed-in-card"><span class="signed-avatar">BN</span><span class="signed-email" id="signed-email">Owner</span><button type="button" id="sign-out" aria-label="Sign out">↪</button></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Toggle menu">☰</button>
+        <div><p class="topbar-kicker">YOUR LITTLE CORNER OF THE INTERNET</p><p class="topbar-title" id="page-title">Overview</p></div>
+        <div class="topbar-actions"><span class="live-status"><i></i> Connected</span><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dashboard theme">☾</button><span class="top-avatar">BN</span></div>
+      </header>
+
+      <div class="page-content">
+        <div class="app-message" id="app-message" role="status"></div>
+        <section class="view active" id="view-overview">
+          <div class="welcome-row"><div><p class="eyebrow">A lovely little overview</p><h1>Good morning, <em>owner.</em></h1><p class="muted">Here’s how your store is doing today.</p></div><a href="index.html" target="_blank" rel="noopener noreferrer" class="button button-light">View your store ↗</a></div>
+          <div class="metric-grid">
+            <article class="metric-card"><span class="metric-icon green">▧</span><span class="metric-label">Total products</span><strong id="metric-products">—</strong><span class="metric-foot" id="metric-stock">Across all collections</span></article>
+            <article class="metric-card"><span class="metric-icon peach">▤</span><span class="metric-label">Total orders</span><strong id="metric-orders">—</strong><span class="metric-foot" id="metric-pending">Including all statuses</span></article>
+            <article class="metric-card"><span class="metric-icon lilac">₹</span><span class="metric-label">Total revenue</span><strong id="metric-revenue">—</strong><span class="metric-foot">From non-cancelled orders</span></article>
+            <article class="metric-card"><span class="metric-icon blue">♙</span><span class="metric-label">Customers</span><strong id="metric-customers">—</strong><span class="metric-foot">Your growing community</span></article>
+          </div>
+          <div class="dashboard-columns">
+            <section class="panel-card"><div class="panel-title-row"><div><p class="eyebrow">Keep an eye on</p><h2>Product stock</h2></div><button class="quiet-link" type="button" data-goto="products">Manage products ↗</button></div><div class="table-wrap"><table><thead><tr><th>PRODUCT</th><th>PRICE</th><th>STOCK</th><th>VISIBILITY</th></tr></thead><tbody id="stock-table-body"></tbody></table></div></section>
+            <section class="panel-card"><div class="panel-title-row"><div><p class="eyebrow">The latest</p><h2>Recent orders</h2></div><button class="quiet-link" type="button" data-goto="orders">All orders ↗</button></div><div class="recent-orders" id="recent-orders"></div></section>
+          </div>
+          <section class="panel-card quick-actions"><div><p class="eyebrow">Ready when you are</p><h2>Make something lovely.</h2><p class="muted">Keep your little corner up to date.</p></div><button class="button button-primary" type="button" data-action="new-product">+ Add a product</button></section>
+        </section>
+
+        <section class="view" id="view-products">
+          <div class="page-heading"><div><p class="eyebrow">Your lovely little catalog</p><h1>Products</h1><p class="muted">Add, edit, hide, or retire the things you sell.</p></div><button class="button button-primary" type="button" data-action="new-product">+ Add product</button></div>
+          <section class="panel-card"><div class="table-toolbar"><label class="search-input">⌕ <input id="product-filter" type="search" placeholder="Search products"></label><label class="select-filter">Collection <select id="product-category-filter"><option value="">All collections</option></select></label><span class="result-count" id="product-result-count"></span></div><div class="table-wrap"><table><thead><tr><th>PRODUCT</th><th>COLLECTION</th><th>PRICE</th><th>STOCK</th><th>VISIBILITY</th><th class="align-right">ACTIONS</th></tr></thead><tbody id="products-table-body"></tbody></table></div><div class="empty-hint hidden" id="products-empty">No products here yet. Add your first product to get started.</div></section>
+        </section>
+
+        <section class="view" id="view-categories">
+          <div class="page-heading"><div><p class="eyebrow">Make it easy to browse</p><h1>Collections</h1><p class="muted">Create the little corners of your catalog.</p></div><button class="button button-primary" type="button" data-action="new-category">+ Add collection</button></div>
+          <div class="category-admin-grid" id="categories-grid"></div>
+          <p class="empty-hint hidden" id="categories-empty">No collections yet. Create one to organize your products.</p>
+        </section>
+
+        <section class="view" id="view-orders">
+          <div class="page-heading"><div><p class="eyebrow">From your customers, with love</p><h1>Orders</h1><p class="muted">Check in on orders and keep each one moving.</p></div><label class="select-filter">Show <select id="order-status-filter"><option value="">All statuses</option><option>Processing</option><option>Shipped</option><option>Completed</option><option>Cancelled</option></select></label></div>
+          <section class="panel-card"><div class="table-wrap"><table><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>DATE</th><th>ITEMS</th><th>TOTAL</th><th>STATUS</th></tr></thead><tbody id="orders-table-body"></tbody></table></div><div class="empty-hint hidden" id="orders-empty">No orders to show yet.</div></section>
+        </section>
+
+        <section class="view" id="view-customers">
+          <div class="page-heading"><div><p class="eyebrow">The people who make it lovely</p><h1>Customers</h1><p class="muted">Contact details and order history in one place.</p></div></div>
+          <section class="panel-card"><div class="table-wrap"><table><thead><tr><th>CUSTOMER</th><th>EMAIL</th><th>PHONE</th><th>ORDERS</th><th>SPENT</th><th></th></tr></thead><tbody id="customers-table-body"></tbody></table></div><div class="empty-hint hidden" id="customers-empty">Customer profiles appear here when available.</div></section>
+        </section>
+
+        <section class="view" id="view-settings">
+          <div class="page-heading"><div><p class="eyebrow">Your storefront, your way</p><h1>Website & settings</h1><p class="muted">Changes save to Firebase and update the live storefront.</p></div></div>
+          <div class="settings-tabs" role="tablist"><button class="settings-tab active" type="button" data-settings="banner">Home banner</button><button class="settings-tab" type="button" data-settings="theme">Theme</button><button class="settings-tab" type="button" data-settings="store">Store information</button></div>
+          <section class="settings-panel active" id="settings-banner"><form id="banner-form" class="settings-card"><div class="settings-card-heading"><div><p class="eyebrow">First impressions</p><h2>Homepage banner</h2><p class="muted">The hero your visitors see first.</p></div><button class="button button-primary" type="submit">Save banner</button></div><div class="settings-form-grid"><label>Headline<input name="title" maxlength="120" required></label><label>Small heading<input name="eyebrow" maxlength="80"></label><label class="span-two">Subtitle<textarea name="subtitle" rows="3" maxlength="300"></textarea></label><label>Button text<input name="buttonText" maxlength="50"></label><label>Button link<input name="buttonLink" placeholder="#shop"></label><label class="span-two">Banner image URL<input name="imageUrl" type="url" placeholder="https://…"></label><label class="upload-field span-two">Or upload a new banner image<input name="imageFile" type="file" accept="image/*"><small>JPG, PNG, or WebP · up to 10 MB</small></label></div><div class="banner-preview" id="banner-preview"><span>Image preview will appear here</span></div></form></section>
+          <section class="settings-panel" id="settings-theme"><form id="theme-form" class="settings-card"><div class="settings-card-heading"><div><p class="eyebrow">Set the feeling</p><h2>Website colors</h2><p class="muted">Choose colors that feel like your brand.</p></div><button class="button button-primary" type="submit">Save theme</button></div><div class="color-grid"><label>Primary color<input name="primary" type="color" value="#526647"></label><label>Secondary color<input name="secondary" type="color" value="#c9d8bd"></label><label>Button color<input name="button" type="color" value="#252620"></label><label>Button text<input name="buttonText" type="color" value="#f7f5f0"></label><label>Header color<input name="header" type="color" value="#f7f5f0"></label><label>Footer color<input name="footer" type="color" value="#252721"></label><label>Background color<input name="background" type="color" value="#f7f5f0"></label><label>Text color<input name="text" type="color" value="#252620"></label></div><p class="settings-footnote">These colors update the public storefront. Visitors can still use its light/dark toggle.</p></form></section>
+          <section class="settings-panel" id="settings-store"><form id="store-form" class="settings-card"><div class="settings-card-heading"><div><p class="eyebrow">The details behind the name</p><h2>Store information</h2><p class="muted">Your contact and social links across the site.</p></div><button class="button button-primary" type="submit">Save store info</button></div><div class="settings-form-grid"><label>Store name<input name="storeName" maxlength="80" required></label><label>Contact email<input name="email" type="email"></label><label>Phone number<input name="phone" type="tel"></label><label>WhatsApp number<input name="whatsappNumber" type="tel" placeholder="+91 9035463548"></label><label class="span-two">Store address<textarea name="address" rows="2"></textarea></label><label>Instagram URL<input name="instagram" type="url" placeholder="https://instagram.com/…"></label><label>Facebook URL<input name="facebook" type="url" placeholder="https://facebook.com/…"></label><label class="span-two">Logo image URL<input name="logoUrl" type="url" placeholder="https://…"></label><label class="upload-field span-two">Or upload a logo<input name="logoFile" type="file" accept="image/*"><small>JPG, PNG, or WebP · up to 10 MB</small></label><label class="span-two">About section description<textarea name="aboutDescription" rows="3"></textarea></label></div></form></section>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="editor-dialog" id="product-dialog"><form id="product-form" method="dialog"><div class="dialog-heading"><div><p class="eyebrow">Your product details</p><h2 id="product-dialog-title">Add a product</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button></div><input name="id" type="hidden"><div class="settings-form-grid"><label>Product name<input name="title" maxlength="100" required></label><label>Collection<select name="category" id="product-category-select" required></select></label><label class="span-two">Description<textarea name="description" rows="3" required></textarea></label><label>Price (INR)<input name="price" type="number" min="0" step="1" required></label><label>Discount price (INR)<input name="discountPrice" type="number" min="0" step="1" placeholder="Leave blank for no discount"></label><label>Stock quantity<input name="stock" type="number" min="0" step="1" value="0" required></label><label>Badge<input name="badge" maxlength="32" placeholder="NEW / CUSTOMER FAVORITE"></label><fieldset class="size-field span-two"><legend>Available sizes</legend><div class="size-checks"><label><input type="checkbox" name="sizes" value="S"> S</label><label><input type="checkbox" name="sizes" value="M"> M</label><label><input type="checkbox" name="sizes" value="L"> L</label><label><input type="checkbox" name="sizes" value="XL"> XL</label><label><input type="checkbox" name="sizes" value="XXL"> XXL</label></div><small>Leave unchecked for one-size products.</small></fieldset><label>Product rating (1–5)<input name="rating" type="number" min="0" max="5" step="0.1" value="0"></label><label>Review count<input name="reviewCount" type="number" min="0" step="1" value="0"></label><label class="span-two">Review data (JSON)<textarea name="reviews" rows="4" placeholder="[]"></textarea><small>Each review: {"name":"Customer","photo":"https://…","text":"Review text"}</small></label><label class="span-two">Current image URLs (one per line)<textarea name="imageUrls" rows="3" placeholder="https://…"></textarea></label><label class="upload-field span-two">Upload product images<input name="imageFiles" type="file" accept="image/*" multiple><small>JPG, PNG, or WebP · each image up to 10 MB</small></label><label class="check-row span-two"><input name="isVisible" type="checkbox" checked> Visible on the storefront</label></div><div class="dialog-actions"><button class="button button-light" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit">Save product</button></div></form></dialog>
+
+  <dialog class="editor-dialog compact-dialog" id="category-dialog"><form id="category-form" method="dialog"><div class="dialog-heading"><div><p class="eyebrow">Make a little collection</p><h2 id="category-dialog-title">Add a collection</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button></div><input name="id" type="hidden"><div class="settings-form-grid"><label class="span-two">Collection name<input name="name" maxlength="60" required></label><label class="span-two">Short description<input name="note" maxlength="100"></label><label class="span-two">Image URL<input name="imageUrl" type="url" placeholder="https://…"></label><label class="upload-field span-two">Or upload a collection image<input name="imageFile" type="file" accept="image/*"><small>JPG, PNG, or WebP · up to 10 MB</small></label><label class="check-row span-two"><input name="isVisible" type="checkbox" checked> Visible on the storefront</label></div><div class="dialog-actions"><button class="button button-light" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit">Save collection</button></div></form></dialog>
+
+  <dialog class="editor-dialog compact-dialog" id="customer-dialog"><div class="dialog-heading"><div><p class="eyebrow">A little more about them</p><h2 id="customer-dialog-title">Customer</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button></div><div id="customer-details"></div></dialog>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
